@@ -8,7 +8,7 @@ import os, re, sys, html
 SNAP, SITE = sys.argv[1], sys.argv[2]
 LANGS = ['en', 'fr', 'ar']
 PAGES = {  # snapshot stem -> url path (no leading slash, '' = home)
-    'index': '',
+    'index': 'cosmetics/',
     'brands_bosphoderm': 'brands/bosphoderm/',
     'brands_bosphoclean': 'brands/bosphoclean/',
     'brands_bosphotex': 'brands/bosphotex/',
@@ -17,9 +17,10 @@ ARROW = ('<svg class="arrow-icon" aria-hidden="true" viewBox="0 0 18 18" fill="n
          'xmlns="http://www.w3.org/2000/svg"><path d="M5 13 13 5"></path><path d="M7 5h6v6"></path></svg>')
 
 TITLES = {
-    '': {'en': 'BOSPHO Chemical & Textile Industries | Made in Türkiye',
-         'fr': 'BOSPHO Chemical & Textile Industries | Fabriqué en Türkiye',
-         'ar': 'BOSPHO Chemical & Textile Industries | صُنع في تركيا'},
+    '': {l: 'BOSPHO Chemical & Textile Industries' for l in LANGS},
+    'cosmetics/': {'en': 'Cosmetics & Home Care – Bosphoderm, Bosphoclean, Bosphotex | BOSPHO',
+                   'fr': 'Cosmétique & Entretien – Bosphoderm, Bosphoclean, Bosphotex | BOSPHO',
+                   'ar': 'مستحضرات التجميل والعناية المنزلية | BOSPHO'},
     'brands/bosphoderm/': {l: 'BOSPHODERM – Dermocosmetics | BOSPHO' for l in LANGS},
     'brands/bosphoclean/': {l: 'BOSPHOCLEAN – Home & Professional Cleaning | BOSPHO' for l in LANGS},
     'brands/bosphotex/': {l: 'BOSPHOTEX – Cleaning Textiles | BOSPHO' for l in LANGS},
@@ -82,29 +83,34 @@ def transform(stem, lang):
     main = raw[raw.index('<main'):raw.index('</main>') + 7]
     main = main.replace('<!-- -->', '')
     p = prefix(lang)
-    # internal links
+    # internal links: the old home content now lives at /cosmetics/, the root is the chooser
     main = re.sub(r'href="/brands/([a-z]+)"', lambda m: f'href="{p}/brands/{m.group(1)}/"', main)
-    main = main.replace('href="/#', f'href="{p}/#').replace('href="/"', f'href="{p}/"')
+    main = main.replace('<a class="back-link" href="/"', f'<a class="back-link" href="{p}/cosmetics/#brands"')
+    main = main.replace('href="/#', f'href="{p}/cosmetics/#').replace('href="/"', f'href="{p}/"')
     # language selector -> real links
     main = re.sub(r'<div class="language"[^>]*>.*?</div>', lang_links(lang, path), main, count=1, flags=re.S)
     c = CHOOSER[lang]
     if stem == 'index':
-        # nav: add Textile first
         main = main.replace('<div class="nav-links">', f'<div class="nav-links"><a href="/textile/">{c["nav"]}</a>', 1)
-        # the old hero is replaced by the two-card chooser: it is the first thing on the page
-        h1, intro = HERO[lang]
-        chooser = f'''<section class="choose choose-hero shell" id="top"><div class="choose-head"><p class="eyebrow"><span></span>{c["kicker"]}</p><h1>{h1}</h1><p>{intro}</p></div><div class="choose-grid">
-<a class="choose-card choose-textile" href="/textile/"><p>{c["t_label"]}</p><h3>{c["t_h"]}</h3><span>{c["t_p"]}</span><b>{c["t_b"]}{ARROW}</b></a>
-<a class="choose-card choose-cosmetics" href="#brands"><div class="choose-thumbs"><img src="/assets/bosphoderm-pdrn.webp" alt=""><img src="/assets/bosphoclean-family.webp" alt=""><img src="/assets/bosphotex-2026-hero.webp" alt=""></div><p>{c["c_label"]}</p><h3>{c["c_h"]}</h3><span>{c["c_p"]}</span><b>{c["c_b"]}{ARROW}</b></a>
-</div></section>'''
-        main = re.sub(r'<section class="corporate-hero shell" id="top">.*?</section>', lambda m: chooser, main, count=1, flags=re.S)
-        assert 'choose-hero' in main and 'corporate-hero' not in main
     else:
-        # brand pages: add a Textile link next to the current brand
         main = main.replace('<a class="current-brand"', f'<a class="nav-textile" href="/textile/">{c["nav"]}</a><a class="current-brand"', 1)
     title = TITLES[path][lang]
     alt = ''.join(f'<link rel="alternate" hreflang="{l}" href="https://bosphoindustries.com{prefix(l)}/{path}">' for l in LANGS)
     return head(title, lang, (lang + '/' if lang != 'en' else '') + path, alt) + main + FOOT
+
+
+def gate(lang):
+    """Root page: logo, language and the two cards only."""
+    p = prefix(lang)
+    c = CHOOSER[lang]
+    h1, intro = HERO[lang]
+    d = 'rtl' if lang == 'ar' else 'ltr'
+    alt = ''.join(f'<link rel="alternate" hreflang="{l}" href="https://bosphoindustries.com{prefix(l)}/">' for l in LANGS)
+    return head(TITLES[''][lang], lang, (lang + '/' if lang != 'en' else ''), alt) + f'''<main dir="{d}" class="gate"><header class="site-header"><nav class="nav shell"><a class="group-logo" href="{p}/" aria-label="Bospho home"><span class="logo-mark">B</span><span><b>BOSPHO</b><small>CHEMICAL &amp; TEXTILE INDUSTRIES</small></span></a>{lang_links(lang, '')}</nav></header>
+<section class="choose choose-hero shell" id="top"><div class="choose-head"><p class="eyebrow"><span></span>{c["kicker"]}</p><h1>{h1}</h1><p>{intro}</p></div><div class="choose-grid">
+<a class="choose-card choose-textile" href="/textile/"><p>{c["t_label"]}</p><h3>{c["t_h"]}</h3><span>{c["t_p"]}</span><b>{c["t_b"]}{ARROW}</b></a>
+<a class="choose-card choose-cosmetics" href="{p}/cosmetics/"><div class="choose-thumbs"><img src="/assets/bosphoderm-pdrn.webp" alt=""><img src="/assets/bosphoclean-family.webp" alt=""><img src="/assets/bosphotex-2026-hero.webp" alt=""></div><p>{c["c_label"]}</p><h3>{c["c_h"]}</h3><span>{c["c_p"]}</span><b>{c["c_b"]}{ARROW}</b></a>
+</div></section><footer class="gate-foot shell"><a href="mailto:info@bosphoindustries.com">info@bosphoindustries.com</a><span>© 2026 BOSPHO GROUP</span></footer></main>''' + FOOT
 
 
 def write(rel, content):
@@ -117,6 +123,8 @@ def write(rel, content):
 for stem, path in PAGES.items():
     for lang in LANGS:
         write((lang + '/' if lang != 'en' else '') + path, transform(stem, lang))
+for lang in LANGS:
+    write(lang + '/' if lang != 'en' else '', gate(lang))
 
 # ---- textile page (EN) -------------------------------------------------
 home_en = open(os.path.join(SNAP, 'index.en.html'), encoding='utf-8').read()

@@ -87,3 +87,13 @@
 .choose-hero .choose-card{min-height:420px}
 @media (width<=950px){.choose-head{grid-template-columns:1fr;gap:18px}}
 @media (width<=600px){.choose-hero{padding-top:34px;padding-bottom:48px}.choose-head h1{font-size:clamp(42px,12vw,54px)}.choose-head>p:not(.eyebrow){font-size:14px}.choose-hero .choose-card{min-height:0}}
+
+/* root gate page: logo, language, two cards */
+.gate{min-height:100vh;display:flex;flex-direction:column}
+.gate .nav .language{margin-left:auto}
+[dir=rtl].gate .nav .language{margin-left:0;margin-right:auto}
+.gate .choose-hero{flex:1;padding-top:44px;padding-bottom:40px}
+.gate-foot{display:flex;justify-content:space-between;gap:20px;padding:22px 0 30px;border-top:1px solid var(--line);font-size:10px;letter-spacing:.08em;color:#536b69}
+.gate-foot a:hover{opacity:.6}
+@media (width<=950px){.gate .nav-links,.gate .nav-cta{display:none}}
+@media (width<=600px){body:has(.gate){padding-bottom:0}.gate-foot{flex-direction:column;gap:8px}}
