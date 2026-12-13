@@ -76,3 +76,14 @@
  .steps-band h2{font-size:clamp(38px,11vw,48px)}
  .service-grid article{min-height:0}
 }
+
+/* chooser as the homepage hero */
+.choose-hero{padding-top:52px;padding-bottom:72px}
+.choose-head{display:grid;grid-template-columns:1.1fr .9fr;align-items:end;gap:40px;margin-bottom:34px}
+.choose-head .eyebrow{grid-column:1/-1}
+.choose-head h1{letter-spacing:-.05em;margin:0;font:400 clamp(48px,5.4vw,78px)/.92 Georgia,serif}
+.choose-head h1 em{color:var(--sea);font-weight:400}
+.choose-head>p:not(.eyebrow){color:#4c6664;font-size:16px;line-height:1.7;max-width:460px}
+.choose-hero .choose-card{min-height:420px}
+@media (width<=950px){.choose-head{grid-template-columns:1fr;gap:18px}}
+@media (width<=600px){.choose-hero{padding-top:34px;padding-bottom:48px}.choose-head h1{font-size:clamp(42px,12vw,54px)}.choose-head>p:not(.eyebrow){font-size:14px}.choose-hero .choose-card{min-height:0}}

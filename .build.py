@@ -43,6 +43,11 @@ CHOOSER = {
                c_p='مستحضرات العناية بالبشرة وكيمياء التنظيف ومنسوجات التنظيف من علاماتنا الثلاث المتخصصة.', c_b='استكشف العلامات',
                nav='المنسوجات'),
 }
+HERO = {
+    'en': ('Choose your<br><em>business line.</em>', 'BOSPHO works in two fields: textile &amp; apparel production, and cosmetics &amp; home care.'),
+    'fr': ('Choisissez votre<br><em>secteur.</em>', 'BOSPHO intervient dans deux domaines : la production textile &amp; habillement, et la cosmétique &amp; l’entretien.'),
+    'ar': ('اختر<br><em>مجال عملك.</em>', 'تعمل BOSPHO في مجالين: إنتاج المنسوجات والملابس، ومستحضرات التجميل والعناية المنزلية.'),
+}
 
 
 def head(title, lang, path, extra=''):
@@ -86,14 +91,14 @@ def transform(stem, lang):
     if stem == 'index':
         # nav: add Textile first
         main = main.replace('<div class="nav-links">', f'<div class="nav-links"><a href="/textile/">{c["nav"]}</a>', 1)
-        # hero primary button -> chooser
-        main = re.sub(r'(<a class="button primary" )href="#brands"', r'\1href="#choose"', main, count=1)
-        chooser = f'''<section class="choose shell" id="choose"><p class="kicker">{c["kicker"]}</p><div class="choose-grid">
+        # the old hero is replaced by the two-card chooser: it is the first thing on the page
+        h1, intro = HERO[lang]
+        chooser = f'''<section class="choose choose-hero shell" id="top"><div class="choose-head"><p class="eyebrow"><span></span>{c["kicker"]}</p><h1>{h1}</h1><p>{intro}</p></div><div class="choose-grid">
 <a class="choose-card choose-textile" href="/textile/"><p>{c["t_label"]}</p><h3>{c["t_h"]}</h3><span>{c["t_p"]}</span><b>{c["t_b"]}{ARROW}</b></a>
 <a class="choose-card choose-cosmetics" href="#brands"><div class="choose-thumbs"><img src="/assets/bosphoderm-pdrn.webp" alt=""><img src="/assets/bosphoclean-family.webp" alt=""><img src="/assets/bosphotex-2026-hero.webp" alt=""></div><p>{c["c_label"]}</p><h3>{c["c_h"]}</h3><span>{c["c_p"]}</span><b>{c["c_b"]}{ARROW}</b></a>
 </div></section>'''
-        i = main.index('<section class="section shell" id="brands">')
-        main = main[:i] + chooser + main[i:]
+        main = re.sub(r'<section class="corporate-hero shell" id="top">.*?</section>', lambda m: chooser, main, count=1, flags=re.S)
+        assert 'choose-hero' in main and 'corporate-hero' not in main
     else:
         # brand pages: add a Textile link next to the current brand
         main = main.replace('<a class="current-brand"', f'<a class="nav-textile" href="/textile/">{c["nav"]}</a><a class="current-brand"', 1)
